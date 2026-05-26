@@ -25,11 +25,11 @@ variable "metric_name" {
   }
 }
 
-variable "namespace" {
+variable "metric_namespace" {
   description = "Namespace of the metric (e.g., AWS/Lambda)"
   type        = string
   validation {
-    condition     = length(var.namespace) > 0
+    condition     = length(var.metric_namespace) > 0
     error_message = "namespace must not be empty."
   }
 }

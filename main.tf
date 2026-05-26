@@ -6,7 +6,7 @@ resource "aws_cloudwatch_metric_alarm" "this" {
   comparison_operator = var.comparison_operator
   evaluation_periods  = var.evaluation_periods
   metric_name         = var.metric_name
-  namespace           = var.namespace
+  namespace           = var.metric_namespace
   period              = var.period
   statistic           = var.statistic
   threshold           = var.threshold
