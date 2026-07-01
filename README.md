@@ -3,9 +3,43 @@
 [![CI](https://github.com/PlatformStackPulse/tf-atom-cloudwatch-metric-alarm-aws/actions/workflows/ci.yml/badge.svg)](https://github.com/PlatformStackPulse/tf-atom-cloudwatch-metric-alarm-aws/actions/workflows/ci.yml)
 ![Terraform](https://img.shields.io/badge/terraform-%3E%3D1.6.0-blueviolet)
 
-## Purpose
+Terraform atom that provisions a single AWS CloudWatch metric alarm — it watches one metric against a threshold and fans out to alarm / OK / insufficient-data actions (e.g. SNS topics).
 
-Terraform atom: AWS CloudWatch Metric Alarm - monitors a metric and triggers actions.
+## Features
+
+- Creates one `aws_cloudwatch_metric_alarm` from a metric, statistic, period and threshold.
+- Configurable comparison operator, evaluation periods and missing-data handling.
+- Optional metric `dimensions` map to scope the alarm (e.g. `FunctionName`, `InstanceId`).
+- Separate `alarm_actions`, `ok_actions` and `insufficient_data_actions` ARN lists.
+- Naming and tagging driven by [tf-label](https://github.com/PlatformStackPulse/tf-label); the alarm name is the generated `id`.
+- `enabled = false` creates no resources (all outputs become `null`), so the alarm can be toggled from context.
+
+## Usage
+
+```hcl
+module "lambda_errors_alarm" {
+  source = "git::https://github.com/PlatformStackPulse/tf-atom-cloudwatch-metric-alarm-aws.git?ref=v1.0.0"
+
+  # tf-label naming context
+  namespace = "eg"
+  stage     = "prod"
+  name      = "lambda-errors"
+
+  # required alarm inputs
+  metric_name      = "Errors"
+  metric_namespace = "AWS/Lambda"
+  threshold        = 5
+
+  # optional tuning
+  comparison_operator = "GreaterThanThreshold"
+  evaluation_periods  = 1
+  period              = 300
+  statistic           = "Sum"
+  dimensions          = { FunctionName = "my-function" }
+
+  alarm_actions = [aws_sns_topic.alerts.arn]
+}
+```
 
 ## Module Documentation
 
@@ -78,3 +112,14 @@ Terraform atom: AWS CloudWatch Metric Alarm - monitors a metric and triggers act
 | <a name="output_enabled"></a> [enabled](#output\_enabled) | Whether the module is enabled |
 | <a name="output_id"></a> [id](#output\_id) | ID of the metric alarm |
 <!-- END_TF_DOCS -->
+
+## Tests
+
+Unit tests live in [`tests/unit/`](tests/unit/) and use the Terraform native test framework with a mocked AWS provider (no cloud credentials required). They assert on plan-known values: the tf-label `id`, the `enabled` output, planned resource count, and that a disabled module produces no resources and a `null` arn.
+
+```bash
+terraform init -backend=false
+terraform test -test-directory=tests/unit
+# or
+make test-unit
+```
