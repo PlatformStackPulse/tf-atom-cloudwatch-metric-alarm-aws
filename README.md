@@ -24,7 +24,7 @@ Terraform atom that provisions a single AWS CloudWatch metric alarm — it watch
 
 ```hcl
 module "lambda_errors_alarm" {
-  source = "git::https://github.com/PlatformStackPulse/tf-atom-cloudwatch-metric-alarm-aws.git?ref=v1.0.0"
+  source = "git::https://github.com/PlatformStackPulse/tf-atom-cloudwatch-metric-alarm-aws.git?ref=v1.1.0"
 
   # tf-label naming context
   namespace = "eg"
